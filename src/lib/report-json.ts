@@ -7,7 +7,8 @@ const tally = (t: Tally, criados?: number) => ({
   ...(criados !== undefined ? { criados } : {}),
   agendados: t.total,
   concluidos: t.completed,
-  cancelados: t.cancelled,
+  cancelados: t.cancelled, // mesmo número de no_show (mantido por compatibilidade)
+  no_show: t.cancelled,
   sem_desfecho: t.no_outcome,
   pendentes: t.upcoming,
   taxa_conclusao: t.total - t.upcoming ? Math.round((t.completed / (t.total - t.upcoming)) * 1000) / 1000 : null,

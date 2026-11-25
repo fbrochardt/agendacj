@@ -44,7 +44,7 @@ function TallyTable({ title, rows }: { title: string; rows: { key: string; name:
               <th className="px-3 py-2 text-right font-medium" title="Cadastrados no período">Criados</th>
               <th className="px-3 py-2 text-right font-medium" title="Com data marcada no período">Agendados</th>
               <th className="px-3 py-2 text-right font-medium">Concluídos</th>
-              <th className="px-3 py-2 text-right font-medium">Cancelados</th>
+              <th className="px-3 py-2 text-right font-medium">No Show</th>
               <th className="px-3 py-2 text-right font-medium">Sem desfecho</th>
               <th className="px-3 py-2 text-right font-medium">Pendentes</th>
               <th className="px-4 py-2 text-right font-medium">Conclusão</th>
@@ -199,7 +199,7 @@ export default async function Reports({ searchParams }: { searchParams: SP }) {
         <Kpi label="Criados no período" value={r.createdTotal} tone="text-blue-700" hint="Cadastrados nessas datas" />
         <Kpi label="Agendados" value={r.totals.total} hint="Reuniões marcadas nessas datas" />
         <Kpi label="Concluídos" value={r.totals.completed} tone="text-emerald-700" />
-        <Kpi label="Cancelados" value={r.totals.cancelled} tone="text-red-700" hint={`${rate(r.totals.cancelled, r.totals.total)} do total`} />
+        <Kpi label="No Show" value={r.totals.cancelled} tone="text-red-700" hint={`${rate(r.totals.cancelled, r.totals.total)} do total`} />
         <Kpi label="Sem desfecho" value={r.totals.no_outcome} tone="text-amber-700" hint="Horário passou e não foi marcado" />
         <Kpi label="Pendentes" value={r.totals.upcoming} hint="Ainda vão acontecer" />
         <Kpi label="Taxa de conclusão" value={rate(r.totals.completed, closed(r.totals))} hint="Sobre os que já passaram" />
@@ -215,7 +215,7 @@ export default async function Reports({ searchParams }: { searchParams: SP }) {
           {days.map(([day, t]) => (
             <div key={day} className="grid grid-cols-[96px_1fr_auto] items-center gap-3 px-4 py-2 text-sm">
               <span className="capitalize text-neutral-600">{DateTime.fromISO(day, { zone }).setLocale("pt-BR").toFormat("ccc dd/LL")}</span>
-              <div className="flex h-3 overflow-hidden rounded bg-neutral-100" title={`${t.completed} concluídos, ${t.cancelled} cancelados, ${t.no_outcome} sem desfecho, ${t.upcoming} pendentes`}>
+              <div className="flex h-3 overflow-hidden rounded bg-neutral-100" title={`${t.completed} concluídos, ${t.cancelled} No Show, ${t.no_outcome} sem desfecho, ${t.upcoming} pendentes`}>
                 <div className="bg-emerald-500" style={{ width: `${(t.completed / maxDay) * 100}%` }} />
                 <div className="bg-amber-400" style={{ width: `${(t.no_outcome / maxDay) * 100}%` }} />
                 <div className="bg-blue-300" style={{ width: `${(t.upcoming / maxDay) * 100}%` }} />
@@ -229,7 +229,7 @@ export default async function Reports({ searchParams }: { searchParams: SP }) {
               <span><span className="mr-1 inline-block size-2 rounded-sm bg-emerald-500" />Concluídos</span>
               <span><span className="mr-1 inline-block size-2 rounded-sm bg-amber-400" />Sem desfecho</span>
               <span><span className="mr-1 inline-block size-2 rounded-sm bg-blue-300" />Pendentes</span>
-              <span><span className="mr-1 inline-block size-2 rounded-sm bg-red-400" />Cancelados</span>
+              <span><span className="mr-1 inline-block size-2 rounded-sm bg-red-400" />No Show</span>
             </div>
           )}
         </div>

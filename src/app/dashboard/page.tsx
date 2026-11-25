@@ -95,7 +95,7 @@ export default async function Bookings({ searchParams }: { searchParams: Search 
                   <div className="min-w-0">
                     <p className="text-sm font-medium">
                       <span className={"mr-2 rounded-full px-2 py-0.5 text-xs font-normal " + (ok ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800")}>
-                        {ok ? "✓ Concluído" : "✕ Cancelado"}
+                        {ok ? "✓ Concluído" : "✕ No Show"}
                       </span>
                       {n.title}
                       {n.client_name ? ` · ${n.client_name}` : ""}
@@ -104,7 +104,7 @@ export default async function Bookings({ searchParams }: { searchParams: Search 
                       {n.agenda_name} · {start.toFormat("ccc, dd/LL 'às' HH:mm")}
                     </p>
                     <p className="mt-0.5 text-xs text-neutral-500">
-                      {ok ? "Concluído" : "Cancelado"}
+                      {ok ? "Concluído" : "Marcado como No Show"}
                       {n.changed_by_name ? ` por ${n.changed_by_name}` : ""}
                       {when ? ` em ${when.toFormat("dd/LL 'às' HH:mm")}` : ""}
                     </p>

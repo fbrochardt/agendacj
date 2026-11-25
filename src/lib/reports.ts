@@ -44,7 +44,7 @@ export type Outcome = "completed" | "cancelled" | "upcoming" | "no_outcome";
 
 export const OUTCOME_LABELS: Record<Outcome, string> = {
   completed: "Concluído",
-  cancelled: "Cancelado",
+  cancelled: "No Show",
   upcoming: "Pendente",
   no_outcome: "Sem desfecho",
 };

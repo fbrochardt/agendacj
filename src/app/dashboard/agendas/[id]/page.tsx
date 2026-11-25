@@ -172,7 +172,7 @@ export default async function AgendaPage({ params, searchParams }: Props) {
                             <input type="hidden" name="id" value={a.id} />
                             <input type="hidden" name="agenda_id" value={agenda.id} />
                             <input type="hidden" name="dia" value={key} />
-                            <button className="btn-danger">Cancelar</button>
+                            <button className="btn-danger">No Show</button>
                           </form>
                         </div>
                       )}
@@ -331,7 +331,7 @@ export default async function AgendaPage({ params, searchParams }: Props) {
             <input type="hidden" name="id" value={agenda.id} />
             <p className="text-sm text-neutral-600">
               Escolha a agenda do Google que recebe os agendamentos desta agenda. Cada agendamento criado, editado,
-              concluído ou cancelado aqui é refletido lá automaticamente. Nenhum convite é enviado ao cliente.
+              concluído ou No Show aqui é refletido lá automaticamente. Nenhum convite é enviado ao cliente.
             </p>
             {googleAccounts.length === 0 ? (
               <p className="rounded-md bg-neutral-100 px-3 py-2 text-sm text-neutral-600">

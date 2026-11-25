@@ -9,7 +9,7 @@ export const ACTION_LABELS: Record<ActivityAction, string> = {
   rescheduled: "reagendou",
   completed: "concluiu",
   reopened: "retomou",
-  cancelled: "cancelou",
+  cancelled: "marcou No Show em",
 };
 
 /**

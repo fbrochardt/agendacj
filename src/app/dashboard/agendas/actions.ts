@@ -143,12 +143,12 @@ async function setAppointmentStatus(fd: FormData, status: "completed" | "cancell
     .eq("id", id).eq("agenda_id", agendaId).eq("status", "confirmed")
     .select("id");
   if (error) go(back, "error", error.message);
-  if (!data?.length) go(back, "error", "Esse agendamento já tinha sido concluído ou cancelado.");
+  if (!data?.length) go(back, "error", "Esse agendamento já tinha sido concluído ou marcado como No Show.");
   await logActivity({ appointmentId: id, agendaId, actorId: profile.id, action: status });
   await syncAppointmentToGoogle(id);
   revalidatePath(`${LIST}/${agendaId}`);
   revalidatePath("/dashboard");
-  go(back, "ok", status === "completed" ? "Agendamento marcado como concluído." : "Agendamento cancelado e retirado da agenda.");
+  go(back, "ok", status === "completed" ? "Agendamento marcado como concluído." : "Agendamento marcado como No Show e retirado da agenda.");
 }
 
 /** Volta um agendamento concluído para pendente (confirmado). */
@@ -214,7 +214,7 @@ export async function updateAppointment(fd: FormData) {
   if (!agenda.data || !(await canAccessAgenda(profile, agenda.data))) go(LIST, "error", "Agenda não encontrada.");
   const current = await db
     .from("appointments").select("id, status, start_at, end_at").eq("id", id).eq("agenda_id", agendaId).maybeSingle();
-  if (!current.data || current.data.status !== "confirmed") go(backTo(dia), "error", "Agendamento não encontrado ou já cancelado.");
+  if (!current.data || current.data.status !== "confirmed") go(backTo(dia), "error", "Agendamento não encontrado ou já marcado como No Show.");
 
   const owner = await db.from("profiles").select("timezone").eq("id", agenda.data!.owner_id).maybeSingle();
   const zone = owner.data?.timezone ?? "America/Fortaleza";

@@ -37,7 +37,7 @@ export default async function Agendas({ searchParams }: { searchParams: Search }
         subtitle={
           isAdmin
             ? "Agendas internas do app, uma para cada vendedor. Não dependem de Google nem de Apple."
-            : "Agendas atribuídas a você pelos administradores. Você pode marcar e cancelar horários nelas."
+            : "Agendas atribuídas a você pelos administradores. Você pode marcar horários e registrar No Show nelas."
         }
       />
       <Flash {...sp} />
