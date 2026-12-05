@@ -56,7 +56,10 @@ export default async function Automations({ searchParams }: { searchParams: Sear
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-4">
               <div className="space-y-0.5 text-xs text-neutral-500">
-                <p>Último envio real: {fmt(a.last_sent_at)}</p>
+                <p>
+                  Último envio real: {fmt(a.last_sent_at)}
+                  {a.last_sent_status ? ` · ${a.last_sent_status}` : ""}
+                </p>
                 <p>
                   Último teste: {fmt(a.last_test_at)}
                   {a.last_test_status ? ` · ${a.last_test_status}` : ""}

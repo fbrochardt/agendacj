@@ -1,5 +1,6 @@
 import "server-only";
 import { DateTime } from "luxon";
+import { APPOINTMENT_WEBHOOK_KEY, buildAppointmentPayload } from "./appointment-webhook";
 import { admin } from "./supabase/admin";
 
 export type Automation = {
@@ -9,6 +10,7 @@ export type Automation = {
   webhook_url: string;
   enabled: boolean;
   last_sent_at: string | null;
+  last_sent_status: string | null;
   last_test_at: string | null;
   last_test_status: string | null;
 };
@@ -45,6 +47,31 @@ export function samplePayload(key: string, zone: string) {
       dono_da_agenda: { nome: "Vendedor Teste", email: "vendedor.teste@example.com", telefone: "5500000000001" },
       agendado_por: { nome: "SDR Teste", email: "sdr.teste@example.com", telefone: "5500000000002" },
     };
+  }
+  if (key === APPOINTMENT_WEBHOOK_KEY) {
+    const fake = (n: number, nome: string, job: "vendedor" | "sdr" | null, role: "admin" | "member") => ({
+      id: `00000000-0000-0000-0000-00000000000${n}`, name: nome, email: `teste${n}@example.com`,
+      phone: `550000000000${n}`, job, role,
+    });
+    const sdr = fake(2, "SDR Teste", "sdr", "member");
+    return buildAppointmentPayload({
+      action: "created",
+      test: true,
+      zone,
+      a: {
+        id: "00000000-0000-0000-0000-000000000000", title: "Reunião de teste",
+        start_at: start.toUTC().toISO()!, end_at: end.toUTC().toISO()!,
+        notes: "Envio de teste feito pela área Automações.", status: "confirmed",
+        client_name: "Cliente Teste", client_phone: "5500000000000", client_email: "cliente.teste@example.com",
+        meet_url: "https://meet.google.com/aaa-bbbb-ccc", wants_meet: true, google_event_id: "teste",
+        google_sync_error: null, created_at: new Date().toISOString(), status_changed_at: null,
+      },
+      agenda: { id: "00000000-0000-0000-0000-000000000000", name: "Agenda de teste" },
+      owner: fake(1, "Vendedor Teste", "vendedor", "member"),
+      creator: sdr,
+      actor: sdr,
+      statusChangedBy: null,
+    });
   }
   return { evento: key, teste: true };
 }

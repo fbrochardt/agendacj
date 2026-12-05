@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { DateTime } from "luxon";
-import { logActivity } from "@/lib/activity";
+import { afterAppointmentChange } from "@/lib/appointment-webhook";
 import { canAccessAgenda, isUuid } from "@/lib/agendas";
 import { createGoogleCalendar, listGoogleCalendars, syncAppointmentToGoogle, syncUpcomingForAgenda } from "@/lib/google-sync";
 import { requireAdmin, requireUser } from "@/lib/auth";
@@ -121,8 +121,7 @@ export async function createAppointment(fd: FormData) {
   if (error) {
     go(back, "error", error.code === "23P01" ? "Já existe um agendamento nesse horário nesta agenda." : error.message);
   }
-  await logActivity({ appointmentId: created!.id, agendaId, actorId: profile.id, action: "created" });
-  await syncAppointmentToGoogle(created!.id);
+  await afterAppointmentChange({ appointmentId: created!.id, agendaId, actorId: profile.id, action: "created" });
   revalidatePath(`${LIST}/${agendaId}`);
   go(back, "ok", `Agendado para ${start.setLocale("pt-BR").toFormat("dd/LL 'às' HH:mm")}.`);
 }
@@ -144,8 +143,7 @@ async function setAppointmentStatus(fd: FormData, status: "completed" | "cancell
     .select("id");
   if (error) go(back, "error", error.message);
   if (!data?.length) go(back, "error", "Esse agendamento já tinha sido concluído ou marcado como No Show.");
-  await logActivity({ appointmentId: id, agendaId, actorId: profile.id, action: status });
-  await syncAppointmentToGoogle(id);
+  await afterAppointmentChange({ appointmentId: id, agendaId, actorId: profile.id, action: status });
   revalidatePath(`${LIST}/${agendaId}`);
   revalidatePath("/dashboard");
   go(back, "ok", status === "completed" ? "Agendamento marcado como concluído." : "Agendamento marcado como No Show e retirado da agenda.");
@@ -169,8 +167,7 @@ export async function reopenAppointment(fd: FormData) {
     .select("id");
   if (error) go(back, "error", error.message);
   if (!data?.length) go(back, "error", "Esse agendamento não está concluído.");
-  await logActivity({ appointmentId: id, agendaId, actorId: profile.id, action: "reopened" });
-  await syncAppointmentToGoogle(id);
+  await afterAppointmentChange({ appointmentId: id, agendaId, actorId: profile.id, action: "reopened" });
   revalidatePath(`${LIST}/${agendaId}`);
   revalidatePath("/dashboard");
   go(back, "ok", "Agendamento retomado.");
@@ -249,14 +246,13 @@ export async function updateAppointment(fd: FormData) {
   const newEnd = start.plus({ minutes: duration }).toUTC().toISO()!;
   const moved =
     Date.parse(current.data!.start_at) !== Date.parse(newStart) || Date.parse(current.data!.end_at) !== Date.parse(newEnd);
-  await logActivity({
+  await afterAppointmentChange({
     appointmentId: id,
     agendaId,
     actorId: profile.id,
     action: moved ? "rescheduled" : "updated",
     details: moved ? { de: current.data!.start_at, para: newStart } : undefined,
   });
-  await syncAppointmentToGoogle(id);
   revalidatePath(`${LIST}/${agendaId}`);
   go(backTo(date), "ok", `Agendamento atualizado (${start.setLocale("pt-BR").toFormat("dd/LL 'às' HH:mm")}).`);
 }
