@@ -42,8 +42,8 @@ export function samplePayload(key: string, zone: string) {
       },
       cliente: { nome: "Cliente Teste", telefone: "5500000000000", email: "cliente.teste@example.com" },
       agenda: { id: "00000000-0000-0000-0000-000000000000", nome: "Agenda de teste" },
-      dono_da_agenda: { nome: "Vendedor Teste", email: "vendedor.teste@example.com" },
-      agendado_por: { nome: "SDR Teste", email: "sdr.teste@example.com" },
+      dono_da_agenda: { nome: "Vendedor Teste", email: "vendedor.teste@example.com", telefone: "5500000000001" },
+      agendado_por: { nome: "SDR Teste", email: "sdr.teste@example.com", telefone: "5500000000002" },
     };
   }
   return { evento: key, teste: true };

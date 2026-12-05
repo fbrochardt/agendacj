@@ -11,7 +11,18 @@ export type NewUser = {
   role: "admin" | "member";
   job?: Job | null;
   timezone?: string;
+  phone?: string | null;
 };
+
+/** Telefone só com dígitos (com DDI e DDD). Vazio vira null; inválido devolve erro. */
+export function normalizePhone(raw: string): { phone: string | null; error: string | null } {
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return { phone: null, error: null };
+  if (digits.length < 10 || digits.length > 15) {
+    return { phone: null, error: "Telefone inválido. Use DDI + DDD + número, por exemplo 5581999999999." };
+  }
+  return { phone: digits, error: null };
+}
 
 export function validateUsername(username: string): string | null {
   if (!/^[a-z0-9-]{3,30}$/.test(username)) {
@@ -30,6 +41,8 @@ export async function createUser(u: NewUser): Promise<{ error: string | null }> 
   if (u.password.length < 8) return { error: "A senha precisa ter pelo menos 8 caracteres." };
   const bad = validateUsername(username);
   if (bad) return { error: bad };
+  const ph = normalizePhone(u.phone ?? "");
+  if (ph.error) return { error: ph.error };
   const timezone = u.timezone && IANAZone.isValidZone(u.timezone) ? u.timezone : "America/Fortaleza";
 
   const db = admin();
@@ -42,7 +55,7 @@ export async function createUser(u: NewUser): Promise<{ error: string | null }> 
   }
   const id = created.data.user.id;
 
-  const profile = await db.from("profiles").insert({ id, email, name, username, timezone, role: u.role, job: u.job ?? null });
+  const profile = await db.from("profiles").insert({ id, email, name, username, timezone, role: u.role, job: u.job ?? null, phone: ph.phone });
   if (profile.error) {
     await db.auth.admin.deleteUser(id);
     return { error: profile.error.message };

@@ -3,7 +3,7 @@ import { Flash, PageHeader, TimezoneSelect, type Search } from "@/components/ui"
 import { requireAdmin } from "@/lib/auth";
 import { admin } from "@/lib/supabase/admin";
 import { JOB_LABELS, ROLE_LABELS, type Profile } from "@/lib/types";
-import { addMember, removeMember, resetPassword, setJob, setRole } from "../actions";
+import { addMember, editMember, removeMember, resetPassword, setJob, setRole } from "../actions";
 
 export default async function Team({ searchParams }: { searchParams: Search }) {
   const { profile } = await requireAdmin();
@@ -15,7 +15,7 @@ export default async function Team({ searchParams }: { searchParams: Search }) {
     <>
       <PageHeader
         title="Equipe"
-        subtitle="Administradores acessam todo o sistema. SDRs agendam, reagendam e cancelam em todas as agendas. Os demais usuários acessam só as agendas atribuídas a eles."
+        subtitle="Administradores acessam todo o sistema. SDRs agendam, reagendam e marcam No Show em todas as agendas. Os demais usuários acessam só as agendas atribuídas a eles. Só administradores editam os dados da equipe."
       />
       <Flash {...sp} />
 
@@ -41,6 +41,7 @@ export default async function Team({ searchParams }: { searchParams: Search }) {
               </p>
               <p className="truncate text-sm text-neutral-500">
                 {m.email} ·{" "}
+                {m.phone && <>{m.phone} ·{" "}</>}
                 <Link href={`/${m.username}`} target="_blank" className="hover:text-neutral-900">/{m.username}</Link>
               </p>
             </div>
@@ -68,6 +69,39 @@ export default async function Team({ searchParams }: { searchParams: Search }) {
                 </>
               )}
             </div>
+            <details className="w-full">
+              <summary className="cursor-pointer text-sm text-neutral-600 hover:text-neutral-900">Editar informações</summary>
+              <form action={editMember} className="mt-3 grid gap-3 sm:grid-cols-2">
+                <input type="hidden" name="id" value={m.id} />
+                <div>
+                  <label className="label" htmlFor={`name-${m.id}`}>Nome</label>
+                  <input id={`name-${m.id}`} name="name" required defaultValue={m.name} className="input" />
+                </div>
+                <div>
+                  <label className="label" htmlFor={`email-${m.id}`}>E-mail (login)</label>
+                  <input id={`email-${m.id}`} name="email" type="email" required defaultValue={m.email} autoComplete="off" className="input" />
+                </div>
+                <div>
+                  <label className="label" htmlFor={`phone-${m.id}`}>Telefone</label>
+                  <input id={`phone-${m.id}`} name="phone" type="tel" inputMode="tel" defaultValue={m.phone ?? ""} placeholder="5581999999999" className="input" />
+                  <p className="hint">Com DDI e DDD, só números.</p>
+                </div>
+                <div>
+                  <label className="label" htmlFor={`username-${m.id}`}>Endereço da página</label>
+                  <input id={`username-${m.id}`} name="username" required pattern="[a-z0-9\-]{3,30}" defaultValue={m.username} className="input" />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="label">Fuso horário</label>
+                  <TimezoneSelect name="timezone" defaultValue={m.timezone} />
+                </div>
+                <div className="sm:col-span-2">
+                  <button className="btn">Salvar informações</button>
+                  {m.id !== profile.id && (
+                    <span className="hint ml-3">Se mudar o e-mail, a pessoa passa a entrar com o e-mail novo (a senha continua a mesma).</span>
+                  )}
+                </div>
+              </form>
+            </details>
             {m.id !== profile.id && (
               <details className="w-full">
                 <summary className="cursor-pointer text-sm text-neutral-600 hover:text-neutral-900">Redefinir senha</summary>
@@ -101,6 +135,11 @@ export default async function Team({ searchParams }: { searchParams: Search }) {
           <div>
             <label className="label" htmlFor="email">E-mail</label>
             <input id="email" name="email" type="email" required autoComplete="off" className="input" />
+          </div>
+          <div>
+            <label className="label" htmlFor="phone">Telefone</label>
+            <input id="phone" name="phone" type="tel" inputMode="tel" placeholder="5581999999999" className="input" />
+            <p className="hint">Com DDI e DDD, só números. Opcional.</p>
           </div>
           <div>
             <label className="label" htmlFor="username">Endereço da página</label>

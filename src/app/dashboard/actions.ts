@@ -10,7 +10,7 @@ import { encrypt } from "@/lib/crypto";
 import { syncAllLinkedAgendas } from "@/lib/google-sync";
 import { admin } from "@/lib/supabase/admin";
 import { parseJob, type Booking, type CalendarConnection, type LocationType } from "@/lib/types";
-import { createUser, validateUsername } from "@/lib/users";
+import { createUser, normalizePhone, validateUsername } from "@/lib/users";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const n = (fd: FormData, k: string, min: number, max: number, fallback: number) => {
@@ -236,10 +236,44 @@ export async function addMember(fd: FormData) {
     role: s(fd, "role") === "admin" ? "admin" : "member",
     job: parseJob(s(fd, "job")),
     timezone: s(fd, "timezone"),
+    phone: s(fd, "phone"),
   });
   if (error) go(TEAM, "error", error);
   revalidatePath(TEAM);
   go(TEAM, "ok", "Usuário criado. Envie a ele o e-mail e a senha provisória.");
+}
+
+/** O administrador edita nome, e-mail, endereço, telefone e fuso de qualquer pessoa da equipe. */
+export async function editMember(fd: FormData) {
+  await requireAdmin();
+  const id = s(fd, "id");
+  const name = s(fd, "name");
+  const email = s(fd, "email").toLowerCase();
+  const username = s(fd, "username").toLowerCase();
+  const timezone = s(fd, "timezone");
+  if (!name) go(TEAM, "error", "Informe o nome.");
+  if (!/^\S+@\S+\.\S+$/.test(email)) go(TEAM, "error", "Informe um e-mail válido.");
+  const bad = validateUsername(username);
+  if (bad) go(TEAM, "error", bad);
+  if (!IANAZone.isValidZone(timezone)) go(TEAM, "error", "Fuso horário inválido.");
+  const ph = normalizePhone(s(fd, "phone"));
+  if (ph.error) go(TEAM, "error", ph.error);
+
+  const db = admin();
+  const current = await db.from("profiles").select("email").eq("id", id).maybeSingle();
+  if (!current.data) go(TEAM, "error", "Pessoa não encontrada.");
+  const taken = await db.from("profiles").select("id").eq("username", username).neq("id", id).maybeSingle();
+  if (taken.data) go(TEAM, "error", "Esse endereço já está em uso.");
+
+  // E-mail é também o login: muda primeiro no acesso, depois no perfil.
+  if (email !== current.data!.email) {
+    const auth = await db.auth.admin.updateUserById(id, { email, email_confirm: true });
+    if (auth.error) go(TEAM, "error", /already|registered|exists/i.test(auth.error.message) ? "Esse e-mail já é usado por outra pessoa." : auth.error.message);
+  }
+  const { error } = await db.from("profiles").update({ name, email, username, timezone, phone: ph.phone }).eq("id", id);
+  if (error) go(TEAM, "error", error.code === "23505" ? "Esse endereço ou e-mail já está em uso." : error.message);
+  revalidatePath("/dashboard", "layout");
+  go(TEAM, "ok", `Dados de ${name} atualizados.`);
 }
 
 export async function setRole(fd: FormData) {

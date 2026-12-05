@@ -6,6 +6,7 @@ export type Profile = {
   timezone: string;
   role: "admin" | "member";
   job: Job | null;
+  phone: string | null;
   created_at: string;
 };
 
